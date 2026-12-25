@@ -87,13 +87,13 @@ export default function SavedReportsModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="saved-reports-title"
-        className="flex max-h-[80vh] w-full max-w-xl flex-col rounded-3xl border border-[#dce3da] bg-white p-6 shadow-xl"
+        className="flex max-h-[80vh] w-full max-w-xl flex-col rounded-xl border border-[#dce3da] bg-white p-4 shadow-xl"
       >
         <div className="flex items-center justify-between gap-3 border-b border-[#e9efe7] pb-4">
           <div className="flex items-center gap-2">
             <Bookmark className="shrink-0 text-[#104c38]" size={20} aria-hidden="true" />
             <div>
-              <h3 id="saved-reports-title" className="text-lg font-semibold text-[#1a2e23]">Saved Location Reports</h3>
+              <h3 id="saved-reports-title" className="text-lg font-semibold text-[#1a2e23]">Saved reports</h3>
               <p className="mt-1 text-xs text-[#738477]">Stored only in this browser on this device. Cloud sync is not available.</p>
             </div>
           </div>
@@ -117,7 +117,7 @@ export default function SavedReportsModal({
         <div className="mt-4 flex-1 space-y-3 overflow-y-auto">
           {reports.length === 0 ? (
             <div className="py-12 text-center text-xs text-[#738477]">
-              No browser-local reports yet. Analyze a location and choose &quot;Save Locally&quot; to keep a copy in this browser.
+              No saved reports yet. Investigate a location and choose Save.
             </div>
           ) : (
             reports.map((rep) => (

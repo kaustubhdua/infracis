@@ -98,8 +98,10 @@ function isEvidence(value: unknown): boolean {
 
 function isScore(value: unknown): boolean {
   if (!isRecord(value)) return false;
-  const scoreKeys = ["completenessScore", "transitAccessibilityScore", "dailyConvenienceScore", "healthcareAccessScore", "educationAccessScore"];
-  return scoreKeys.every((key) => typeof value[key] === "number" && Number.isFinite(value[key]) && (value[key] as number) >= 0 && (value[key] as number) <= 100) &&
+  const inRange = (score: unknown) => typeof score === "number" && score >= 0 && score <= 100;
+  // Access scores are null when the amenity source did not answer.
+  const accessKeys = ["transitAccessibilityScore", "dailyConvenienceScore", "healthcareAccessScore", "educationAccessScore"];
+  return inRange(value.completenessScore) && accessKeys.every((key) => value[key] === null || inRange(value[key])) &&
     isRecord(value.calculationFormulas) && Object.values(value.calculationFormulas).every(isString);
 }
 

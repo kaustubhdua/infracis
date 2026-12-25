@@ -5,7 +5,6 @@ import dynamic from "next/dynamic";
 import {
   AlertCircle,
   ArrowLeftRight,
-  ArrowRight,
   CheckCircle,
   ClipboardCheck,
   Copy,
@@ -232,7 +231,7 @@ export default function CompareView() {
             <button type="button" onClick={() => setExample("Sector 62, Noida", "Sector 150, Noida")} className="ix-pill">Sector 62 vs Sector 150</button>
           </div>
           <button type="submit" disabled={loading} className="ix-btn">
-            {loading ? <><LoaderCircle size={16} className="animate-spin" aria-hidden="true" /> Comparing…</> : <>Compare locations <ArrowRight size={16} aria-hidden="true" /></>}
+            {loading ? <><LoaderCircle size={16} className="animate-spin" aria-hidden="true" /> Comparing…</> : "Compare locations"}
           </button>
         </div>
       </form>
@@ -252,16 +251,16 @@ export default function CompareView() {
             <section className="ix-card overflow-hidden" aria-labelledby="verdict-title">
               <div className="border-b border-[color:var(--ix-line)] bg-[color:var(--ix-brand-soft)] px-5 py-4 sm:px-7">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <span className="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.14em] text-[color:var(--ix-brand)]">
-                    <Trophy size={15} aria-hidden="true" /> Result · {PROFILES.find((p) => p.value === verdict.profile)?.label} priorities
+                  <span className="inline-flex items-center gap-2 text-xs font-bold text-[color:var(--ix-brand)]">
+                    <Trophy size={15} aria-hidden="true" /> Result for {PROFILES.find((p) => p.value === verdict.profile)?.label} priorities
                   </span>
                   <span className={confidenceStyle(verdict.confidence).className}>{confidenceStyle(verdict.confidence).label}</span>
                 </div>
-                <h3 id="verdict-title" className="mt-2 text-2xl font-extrabold tracking-tight text-[color:var(--ix-ink)] sm:text-3xl">{verdict.headline}</h3>
+                <h3 id="verdict-title" className="mt-2 text-2xl font-extrabold tracking-tight text-[color:var(--ix-ink)] ">{verdict.headline}</h3>
                 <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[color:var(--ix-ink-2)]">{verdict.summary}</p>
               </div>
 
-              <div className="grid items-center gap-6 px-5 py-6 sm:grid-cols-[1fr_auto_1fr] sm:px-7">
+              <div className="grid items-center gap-4 px-4 py-4 sm:grid-cols-[1fr_auto_1fr] sm:px-7">
                 <ScoreRing value={verdict.scoreA} color={COLOR_A} label={nameA} caption={data.locationA.location.label} highlight={verdict.leader === "A"} />
                 <div className="text-center">
                   <div className="text-xs font-bold uppercase tracking-widest text-[color:var(--ix-muted)]">vs</div>

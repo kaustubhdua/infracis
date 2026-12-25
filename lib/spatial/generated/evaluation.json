@@ -1,0 +1,400 @@
+{
+ "ranAt": "2026-12-23",
+ "graph": [
+  {
+   "noiseM": 0,
+   "relation": "connects_to",
+   "result": {
+    "precision": 1,
+    "recall": 1,
+    "found": 128,
+    "expected": 128
+   }
+  },
+  {
+   "noiseM": 0,
+   "relation": "gives_access_to",
+   "result": {
+    "precision": 1,
+    "recall": 1,
+    "found": 496,
+    "expected": 496
+   }
+  },
+  {
+   "noiseM": 0,
+   "relation": "discharges_to",
+   "result": {
+    "precision": 1,
+    "recall": 0.42857142857142855,
+    "found": 3,
+    "expected": 7
+   }
+  },
+  {
+   "noiseM": 2,
+   "relation": "connects_to",
+   "result": {
+    "precision": 1,
+    "recall": 1,
+    "found": 128,
+    "expected": 128
+   }
+  },
+  {
+   "noiseM": 2,
+   "relation": "gives_access_to",
+   "result": {
+    "precision": 1,
+    "recall": 1,
+    "found": 496,
+    "expected": 496
+   }
+  },
+  {
+   "noiseM": 2,
+   "relation": "discharges_to",
+   "result": {
+    "precision": 1,
+    "recall": 0.42857142857142855,
+    "found": 3,
+    "expected": 7
+   }
+  },
+  {
+   "noiseM": 5,
+   "relation": "connects_to",
+   "result": {
+    "precision": 1,
+    "recall": 0.953125,
+    "found": 122,
+    "expected": 128
+   }
+  },
+  {
+   "noiseM": 5,
+   "relation": "gives_access_to",
+   "result": {
+    "precision": 0.9939516129032258,
+    "recall": 0.9939516129032258,
+    "found": 496,
+    "expected": 496
+   }
+  },
+  {
+   "noiseM": 5,
+   "relation": "discharges_to",
+   "result": {
+    "precision": 1,
+    "recall": 0.2857142857142857,
+    "found": 2,
+    "expected": 7
+   }
+  },
+  {
+   "noiseM": 10,
+   "relation": "connects_to",
+   "result": {
+    "precision": 1,
+    "recall": 0.484375,
+    "found": 62,
+    "expected": 128
+   }
+  },
+  {
+   "noiseM": 10,
+   "relation": "gives_access_to",
+   "result": {
+    "precision": 0.9838709677419355,
+    "recall": 0.9838709677419355,
+    "found": 496,
+    "expected": 496
+   }
+  },
+  {
+   "noiseM": 10,
+   "relation": "discharges_to",
+   "result": {
+    "precision": 1,
+    "recall": 0.14285714285714285,
+    "found": 1,
+    "expected": 7
+   }
+  }
+ ],
+ "database": {
+  "features": 2922,
+  "links": 10012,
+  "inferMs": 1628,
+  "usesIndex": true
+ },
+ "change": [
+  {
+   "noise": 0.02,
+   "precision": 1,
+   "recall": 1
+  },
+  {
+   "noise": 0.035,
+   "precision": 1,
+   "recall": 1
+  },
+  {
+   "noise": 0.06,
+   "precision": 1,
+   "recall": 0.9497907949790795
+  },
+  {
+   "noise": 0.09,
+   "precision": 1,
+   "recall": 0.5690376569037657
+  }
+ ],
+ "calibration": [
+  {
+   "errorScale": 1,
+   "coverage": 0.8194444444444444,
+   "brier": 0.10919933806944614,
+   "bins": [
+    {
+     "stated": 0.052500000000000005,
+     "happened": 0.06166552035710915,
+     "n": 30
+    },
+    {
+     "stated": 0.30648148148148147,
+     "happened": 0.3092592592592593,
+     "n": 9
+    },
+    {
+     "stated": 0.5083333333333333,
+     "happened": 0.5812499999999999,
+     "n": 4
+    },
+    {
+     "stated": 0.7222222222222222,
+     "happened": 0.6555555555555556,
+     "n": 3
+    },
+    {
+     "stated": 0.9208333333333334,
+     "happened": 0.95,
+     "n": 2
+    }
+   ]
+  },
+  {
+   "errorScale": 1.5,
+   "coverage": 0.7166666666666667,
+   "brier": 0.11659519813874702,
+   "bins": [
+    {
+     "stated": 0.052500000000000005,
+     "happened": 0.07315856860411317,
+     "n": 30
+    },
+    {
+     "stated": 0.30648148148148147,
+     "happened": 0.3,
+     "n": 9
+    },
+    {
+     "stated": 0.5083333333333333,
+     "happened": 0.5583333333333333,
+     "n": 4
+    },
+    {
+     "stated": 0.7222222222222222,
+     "happened": 0.6305555555555555,
+     "n": 3
+    },
+    {
+     "stated": 0.9208333333333334,
+     "happened": 0.9166666666666666,
+     "n": 2
+    }
+   ]
+  },
+  {
+   "errorScale": 2,
+   "coverage": 0.6291666666666667,
+   "brier": 0.12438095171780834,
+   "bins": [
+    {
+     "stated": 0.052500000000000005,
+     "happened": 0.08322139461845345,
+     "n": 30
+    },
+    {
+     "stated": 0.30648148148148147,
+     "happened": 0.3027777777777778,
+     "n": 9
+    },
+    {
+     "stated": 0.5083333333333333,
+     "happened": 0.5541666666666667,
+     "n": 4
+    },
+    {
+     "stated": 0.7222222222222222,
+     "happened": 0.611111111111111,
+     "n": 3
+    },
+    {
+     "stated": 0.9208333333333334,
+     "happened": 0.8791666666666667,
+     "n": 2
+    }
+   ]
+  }
+ ],
+ "historical": [
+  {
+   "event": {
+    "id": "gachibowli",
+    "name": "Kancha Gachibowli clearing, Hyderabad",
+    "lat": 17.4465,
+    "lon": 78.336,
+    "from": "2025-03-12",
+    "to": "2025-04-30",
+    "expected": [
+     "construction",
+     "vegetation_loss"
+    ],
+    "role": "development",
+    "what": "Tree clearing halted by India's Supreme Court on 3 April 2025.",
+    "reference": "https://api.sci.gov.in/supremecourt/2025/17597/17597_2025_2_810_60673_Order_03-Apr-2025.pdf"
+   },
+   "status": "missed",
+   "from": "2025-03-13",
+   "to": "2025-04-22",
+   "matchedHa": 3.8,
+   "flaggedShare": 0.0072,
+   "note": "Scenes S2C_43QHV_20250313_0_L2A and S2C_44QKE_20250422_0_L2A"
+  },
+  {
+   "event": {
+    "id": "grunheide",
+    "name": "Tesla factory site, Grünheide",
+    "lat": 52.395,
+    "lon": 13.79,
+    "from": "2019-08-20",
+    "to": "2020-08-20",
+    "expected": [
+     "construction",
+     "vegetation_loss"
+    ],
+    "role": "validation",
+    "what": "Pine plantation felled in February 2020 before factory construction.",
+    "reference": "https://en.wikipedia.org/wiki/Gigafactory_Berlin-Brandenburg"
+   },
+   "status": "found",
+   "from": "2019-08-27",
+   "to": "2020-08-16",
+   "matchedHa": 104.8,
+   "flaggedShare": 0.0866,
+   "note": "Scenes S2B_33UVU_20190827_0_L2A and S2A_33UVU_20200816_0_L2A"
+  },
+  {
+   "event": {
+    "id": "jewar",
+    "name": "Noida International Airport, Jewar",
+    "lat": 28.175,
+    "lon": 77.61,
+    "from": "2021-03-10",
+    "to": "2023-03-10",
+    "expected": [
+     "construction",
+     "vegetation_loss"
+    ],
+    "role": "validation",
+    "what": "Farmland converted after the foundation stone was laid in November 2021.",
+    "reference": "https://en.wikipedia.org/wiki/Noida_International_Airport"
+   },
+   "status": "found",
+   "from": "2021-03-10",
+   "to": "2023-03-10",
+   "matchedHa": 31.5,
+   "flaggedShare": 0.0477,
+   "note": "Scenes S2A_43RGM_20210310_0_L2A and S2A_43RGM_20230310_0_L2A"
+  },
+  {
+   "event": {
+    "id": "kakhovka",
+    "name": "Kakhovka Reservoir, Ukraine",
+    "lat": 47.5,
+    "lon": 34.4,
+    "from": "2022-08-15",
+    "to": "2023-08-15",
+    "expected": [
+     "water_change"
+    ],
+    "role": "validation",
+    "what": "Reservoir drained after the dam was breached on 6 June 2023.",
+    "reference": "https://en.wikipedia.org/wiki/Destruction_of_the_Kakhovka_Dam"
+   },
+   "status": "found",
+   "from": "2022-08-09",
+   "to": "2023-08-17",
+   "matchedHa": 49.4,
+   "flaggedShare": 0.0676,
+   "note": "Scenes S2A_36TWT_20220809_0_L2A and S2A_36TXT_20230817_0_L2A"
+  },
+  {
+   "event": {
+    "id": "paris",
+    "name": "Central Paris",
+    "lat": 48.866,
+    "lon": 2.336,
+    "from": "2021-07-15",
+    "to": "2022-07-15",
+    "expected": [],
+    "role": "control",
+    "what": "Dense historic centre with little expected change.",
+    "reference": null
+   },
+   "status": "false_alarm",
+   "from": "2021-07-19",
+   "to": "2022-07-19",
+   "matchedHa": 0,
+   "flaggedShare": 0.0229,
+   "note": "Scenes S2B_31UDQ_20210719_0_L2A and S2A_31UDQ_20220719_0_L2A"
+  },
+  {
+   "event": {
+    "id": "barcelona",
+    "name": "Eixample, Barcelona",
+    "lat": 41.392,
+    "lon": 2.163,
+    "from": "2021-07-15",
+    "to": "2022-07-15",
+    "expected": [],
+    "role": "control",
+    "what": "Dense city grid with little expected change.",
+    "reference": null
+   },
+   "status": "false_alarm",
+   "from": "2021-07-16",
+   "to": "2022-07-21",
+   "matchedHa": 0,
+   "flaggedShare": 0.0107,
+   "note": "Scenes S2B_31TDF_20210716_0_L2A and S2B_31TDF_20220721_0_L2A"
+  }
+ ],
+ "routing": [
+  {
+   "place": "Sector 62, Noida",
+   "pairs": 12,
+   "medianTimeError": 0.05484458988341001,
+   "medianDistanceError": 0.03642964155340448,
+   "unreachable": 0
+  },
+  {
+   "place": "Koramangala, Bengaluru",
+   "pairs": 12,
+   "medianTimeError": 0.09040395721390311,
+   "medianDistanceError": 0.01977406600033464,
+   "unreachable": 0
+  }
+ ]
+}

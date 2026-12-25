@@ -397,7 +397,7 @@ export default function LocationMap({
       )}
 
       <div className="relative">
-        <div ref={containerRef} className="ix-map h-[360px] w-full sm:h-[460px]" />
+        <div ref={containerRef} className="ix-map h-[320px] w-full sm:h-[380px]" />
         {!mapReady && !mapError && (
           <div className="pointer-events-none absolute inset-0 grid place-items-center bg-[color:var(--ix-surface-2)] text-sm text-[color:var(--ix-muted)]">Loading interactive map…</div>
         )}

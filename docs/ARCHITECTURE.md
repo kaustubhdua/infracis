@@ -17,6 +17,14 @@ The current frontend calls the Next.js route handlers:
 - `POST /api/analyze`
 - `POST /api/compare`
 - `GET /api/health`
+- `POST /api/spatial/areas` — import a real OSM area into the local PostGIS (`@electric-sql/pglite-postgis`) spatial graph
+- `GET /api/spatial/changes` — run Sentinel-2 L2A or historical OSM change detection for an imported area
+- `POST /api/spatial/simulate` — run a what-if consequence scenario against the demonstration district or an imported area
+
+### Spatial Consequence Engine
+- Core engine modules live in `lib/spatial/` (`db.ts`, `network.ts`, `simulate.ts`, `evidence.ts`, `regret.ts`, `change.ts`, `sentinel.ts`, `map-history.ts`, `evaluate.ts`).
+- Compact interactive workspace UI lives in `components/spatial/` (`workspace.tsx`, `map.tsx`, `scenario-panel.tsx`, `consequences.tsx`, `decide.tsx`, `evidence.tsx`, `graph.tsx`, `changes.tsx`, `accuracy.tsx`).
+- Build-time demonstration fixture (`lib/spatial/generated/demo.json`) and evaluation benchmark (`lib/spatial/generated/evaluation.json`) are generated via `npm run spatial:build` and `npm run spatial:evaluate`.
 
 They validate request bodies and query/coordinate bounds, use bounded upstream requests, and preserve partial provider failures as unavailable/unknown. Analysis and comparison use a shared Redis-backed request limiter in production and fail closed with HTTP 503 if the shared limiter is missing or unreachable.
 

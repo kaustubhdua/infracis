@@ -127,6 +127,19 @@ npm run typecheck
 npm run build
 ```
 
+On Windows, if Turbopack hits a junction-point permission error in `.next/node_modules/@electric-sql/pglite`, run `npx next build --webpack`.
+
+### Spatial Consequence Engine
+
+Infracis also includes the Spatial Consequence Engine (`lib/spatial/`, `components/spatial/`, `app/api/spatial/`):
+- **Spatial Dependency Graph** (`lib/spatial/db.ts`, `lib/spatial/district.ts`, `lib/spatial/osm.ts`): models roads, buildings, drains, utilities, water networks, schools, hospitals, transit stops/routes, industrial facilities, and green features using PostGIS (`@electric-sql/pglite-postgis` with `GIST` spatial indexing) and builds the fictional demonstration district (`Alder Court` vs `Quarry Rise`, 551 entities, 742 links) or imports real places from OpenStreetMap.
+- **What-If Consequence Simulator** (`lib/spatial/simulate.ts`, `lib/spatial/network.ts`, `lib/spatial/runner.ts`): runs road closures, new roads, access speed changes, rainfall/drainage overload, industrial expansion, construction, and transit disruptions in a Web Worker (`lib/spatial/worker.ts`) with explainable causal chains, model assumptions, uncertainty intervals (p10–p90), and alternative explanations.
+- **Neighbourhood Change Memory** (`lib/spatial/change.ts`, `lib/spatial/sentinel.ts`, `lib/spatial/map-history.ts`): detects construction, vegetation loss/gain, water changes, new roads, and new buildings from Sentinel-2 L2A imagery and historical OSM snapshots.
+- **Evidence Decay & Decision Regret** (`lib/spatial/evidence.ts`, `lib/spatial/regret.ts`): tracks source reliability, observation date, geographic coverage, and confidence decay over time, and compares candidate locations across multiple future scenarios.
+- **Evaluation & Build Scripts**:
+  - `npm run spatial:build` — rebuilds the demonstration graph (`lib/spatial/generated/demo.json`) through PostGIS.
+  - `npm run spatial:evaluate` — runs graph recovery, OSRM routing comparison, change-detection precision/calibration, and historical Sentinel-2 event checks (`lib/spatial/generated/evaluation.json`).
+
 The separate FastAPI service has its own instructions in [backend/README.md](backend/README.md); it is not used by the current frontend.
 
 ## Runtime configuration and release readiness

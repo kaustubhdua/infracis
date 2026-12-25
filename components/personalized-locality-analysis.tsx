@@ -42,7 +42,7 @@ export default function PersonalizedLocalityAnalysis({ report }: { report: Locat
   const selectedProfile = PERSONAL_FIT_PROFILES.find((item) => item.value === profile)!;
 
   return (
-    <section className="rounded-3xl border border-[#dce5d8] bg-white p-5 shadow-sm sm:p-6" aria-labelledby="personal-fit-title">
+    <section className="rounded-xl border border-[#dce5d8] bg-white p-4" aria-labelledby="personal-fit-title">
       <div className="flex items-start gap-3">
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-[#eaf2e5] text-[#174b38]"><SlidersHorizontal size={19} aria-hidden="true" /></span>
         <div className="min-w-0 flex-1">

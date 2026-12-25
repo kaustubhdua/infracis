@@ -22,7 +22,7 @@ export default function ChecklistSection({ checklist }: ChecklistSectionProps) {
   };
 
   return (
-    <div className="rounded-3xl border border-[#dce3da] bg-white p-5 shadow-sm sm:p-7">
+    <div className="rounded-xl border border-[#dce3da] bg-white p-4">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
           <div className="flex items-center gap-2">

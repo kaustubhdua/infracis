@@ -1,137 +1,85 @@
 "use client";
 
-import { ShieldCheck, Database, AlertTriangle } from "lucide-react";
+import { ASSUMPTIONS } from "@/lib/spatial/assumptions";
+
+const KINDS = [
+  ["Observed", "Returned by a named source with a date. Weather and air quality are model estimates, not readings taken at the property."],
+  ["Calculated", "Worked out from observations with a stated formula, such as a distance or a travel time."],
+  ["Predicted", "What the simulator says would follow from a change. Always shown as a range or a share of model runs, never as a fact."],
+  ["Unknown", "Not available from open data, such as past waterlogging, pipe condition or structural safety. Listed, never filled in."]
+];
+
+const SOURCES = [
+  ["OpenStreetMap, through Overpass", "ODbL", "Roads, buildings, drains, stops, hospitals and schools for the simulator, and nearby amenities for reports.", "Mapped by volunteers. Something missing from the map may still exist. The free public servers are sometimes busy."],
+  ["OpenStreetMap Nominatim", "ODbL", "Turns a place name into coordinates.", "Finds a central point, not a plot boundary."],
+  ["Copernicus Sentinel-2, through Earth Search", "Copernicus open licence", "Compares two dates to find ground that has changed.", "10 to 20 m pixels. It sees that a surface changed, not why, and gives some false alarms."],
+  ["Open-Meteo weather", "CC BY 4.0", "Temperature, rain, wind and elevation.", "Forecast model on a grid of about 11 km, not a sensor at the building."],
+  ["Open-Meteo air quality (Copernicus)", "Copernicus open licence", "European air quality index, PM2.5, PM10 and nitrogen dioxide.", "Regional model. It misses local generators and construction dust."]
+];
+
+const cell = "border-t border-[color:var(--ix-line)] py-2 pr-4 align-top";
 
 export default function MethodologyView() {
   return (
-    <div className="space-y-6">
-      <div className="rounded-3xl border border-[#dce3da] bg-white p-6 shadow-sm sm:p-8">
-        <div className="flex items-center gap-2">
-          <ShieldCheck className="text-[#104c38]" size={24} />
-          <h2 className="text-xl font-bold tracking-tight text-[#1a2e23]">
-            Infracis Data Provenance & Evidence Policy
-          </h2>
+    <div className="space-y-4 text-sm text-[color:var(--ix-ink)]">
+      <section className="ix-card p-4">
+        <h1 className="text-lg font-bold">How Infracis reaches a conclusion</h1>
+        <p className="mt-1 max-w-3xl text-[color:var(--ix-ink-2)]">Every statement is one of four kinds, and the interface says which.</p>
+        <dl className="mt-3 grid gap-x-8 gap-y-3 sm:grid-cols-2">
+          {KINDS.map(([k, t]) => <div key={k}><dt className="font-semibold">{k}</dt><dd className="text-xs leading-relaxed text-[color:var(--ix-ink-2)]">{t}</dd></div>)}
+        </dl>
+      </section>
+
+      <section className="ix-card p-4">
+        <h2 className="text-base font-bold">The simulator</h2>
+        <ol className="mt-2 max-w-3xl list-decimal space-y-1.5 pl-5 text-[color:var(--ix-ink-2)]">
+          <li>Mapped features become a graph of what depends on what. Links are either recorded or inferred from distance and contact, with a score.</li>
+          <li>Each record is scored: source reliability × share covered × ageing, and halved if a satellite change is newer than the record.</li>
+          <li>A change is run up to 200 times. Weak or disputed records are varied more widely, so they give wider ranges.</li>
+          <li>Each effect is traced back link by link. A conclusion is only as strong as its weakest record.</li>
+          <li>Locations are compared by regret: how much worse each does than the best one in the same scenario. No scenario is assumed to be more likely.</li>
+        </ol>
+        <h3 className="mt-4 font-bold">Assumptions</h3>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[560px] text-left text-xs">
+            <thead><tr><th scope="col" className="py-1.5 pr-4 font-semibold">Assumption</th><th scope="col" className="pr-4 font-semibold">What the model does</th><th scope="col" className="font-semibold">Basis</th></tr></thead>
+            <tbody>
+              {ASSUMPTIONS.map((a) => (
+                <tr key={a.id}>
+                  <th scope="row" className={`${cell} w-44 font-semibold`}>{a.title}</th>
+                  <td className={cell}>{a.text}</td>
+                  <td className={`${cell} w-64 text-[color:var(--ix-muted)]`}>{a.url ? <a href={a.url} target="_blank" rel="noreferrer" className="underline">{a.basis}</a> : a.basis}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
-        <p className="mt-2 text-sm leading-relaxed text-[#556658]">
-          Infracis is built on an unyielding principle: <strong>No manufactured confidence.</strong> Real-estate decisions involve life savings. Every finding must trace to a verified source, timestamp, and method—or be declared an unknown.
-        </p>
+        <p className="mt-2 text-xs text-[color:var(--ix-muted)]">Test results, including misses and false alarms, are under Simulate, in the Accuracy tab.</p>
+      </section>
 
-        {/* 4 Classifications */}
-        <div className="mt-6 grid gap-4 sm:grid-cols-2">
-          <div className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4">
-            <span className="text-xs font-bold uppercase tracking-wider text-emerald-800">
-              1. Retrieved Source Data
-            </span>
-            <p className="mt-1 text-xs leading-relaxed text-emerald-950">
-              Records returned by a named source. Each item must retain its source and limits; weather and air-quality values from Open-Meteo are model/grid estimates, not measurements taken at the property.
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-sky-200 bg-sky-50/60 p-4">
-            <span className="text-xs font-bold uppercase tracking-wider text-sky-800">
-              2. Calculated Metric
-            </span>
-            <p className="mt-1 text-xs leading-relaxed text-sky-950">
-              Deterministic geospatial outputs computed using transparent formulas (e.g. Haversine great-circle distances, linear proximity step functions, completeness percentage).
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-purple-200 bg-purple-50/60 p-4">
-            <span className="text-xs font-bold uppercase tracking-wider text-purple-800">
-              3. Rule-based Interpretation
-            </span>
-            <p className="mt-1 text-xs leading-relaxed text-purple-950">
-              Deterministic rule-based explanations assembled from retrieved evidence IDs. The engine refuses to cite evidence that was not present in the verified input payload. No LLM is called in this build.
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-amber-200 bg-amber-50/60 p-4">
-            <span className="text-xs font-bold uppercase tracking-wider text-amber-800">
-              4. Explicit Unknown
-            </span>
-            <p className="mt-1 text-xs leading-relaxed text-amber-950">
-              Information that cannot be verified from open feeds (e.g. historical localized urban waterlogging, groundwater hardness, municipal water timings, structural integrity).
-            </p>
-          </div>
+      <section className="ix-card p-4">
+        <h2 className="text-base font-bold">Sources</h2>
+        <p className="mt-1 text-xs text-[color:var(--ix-muted)]">Being listed here does not mean a source answered for a particular report.</p>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[560px] text-left text-xs">
+            <thead><tr><th scope="col" className="py-1.5 pr-4 font-semibold">Source</th><th scope="col" className="pr-4 font-semibold">Used for</th><th scope="col" className="font-semibold">Limits</th></tr></thead>
+            <tbody>
+              {SOURCES.map(([name, licence, role, limit]) => (
+                <tr key={name}>
+                  <th scope="row" className={`${cell} w-52 font-semibold`}>{name}<span className="block font-normal text-[color:var(--ix-muted)]">{licence}</span></th>
+                  <td className={cell}>{role}</td>
+                  <td className={cell}>{limit}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
-      </div>
+      </section>
 
-      {/* Source Registry Table */}
-      <div className="overflow-hidden rounded-3xl border border-[#dce3da] bg-white shadow-sm">
-        <div className="border-b border-[#e6ede4] bg-[#f8faf7] p-5">
-          <div className="flex items-center gap-2">
-            <Database size={18} className="text-[#104c38]" />
-            <h3 className="text-base font-semibold text-[#1a2e23]">Integrated Source Registry</h3>
-          </div>
-          <p className="mt-0.5 text-xs text-[#66776b]">
-            Source roles, known constraints, and availability gates. A source being listed here does not mean it succeeded for the current report.
-          </p>
-        </div>
-
-        <div className="divide-y divide-[#edf2eb] text-xs">
-          <div className="p-5">
-            <div className="flex items-center justify-between">
-              <span className="font-bold text-[#1a2e23]">OpenStreetMap Nominatim</span>
-              <span className="rounded bg-[#e8f1e6] px-2 py-0.5 font-semibold text-[#104c38]">License: ODbL</span>
-            </div>
-            <p className="mt-1.5 text-[#556658]">
-              <strong>Role:</strong> Location resolution and text geocoding. Uses shared request-slot reservations when Redis is configured; global one-request-per-second behavior still needs multi-instance operational verification. No autocomplete calls are made.
-            </p>
-            <p className="mt-1 text-[11px] text-[#718276]">
-              <strong>Limitation:</strong> Resolves point centroids, not cadastral survey numbers or private property boundaries.
-            </p>
-          </div>
-
-          <div className="p-5">
-            <div className="flex items-center justify-between">
-              <span className="font-bold text-[#1a2e23]">OpenStreetMap via Overpass API</span>
-              <span className="rounded bg-amber-100 px-2 py-0.5 font-semibold text-amber-900">Production gated</span>
-            </div>
-            <p className="mt-1.5 text-[#556658]">
-              <strong>Role:</strong> When a verified HTTPS endpoint is configured, query mapped amenities (transit stops, hospitals, schools, pharmacies, grocery) within 1.2 km radius. The initial pilot returned no valid Overpass responses, so this source must not be presented as currently reliable.
-            </p>
-            <p className="mt-1 text-[11px] text-[#718276]">
-              <strong>Limitation:</strong> Crowdsourced coverage; absence of an amenity pin does not guarantee non-existence on the ground.
-            </p>
-          </div>
-
-          <div className="p-5">
-            <div className="flex items-center justify-between">
-              <span className="font-bold text-[#1a2e23]">Open-Meteo Weather API</span>
-              <span className="rounded bg-[#e8f1e6] px-2 py-0.5 font-semibold text-[#104c38]">License: CC BY 4.0</span>
-            </div>
-            <p className="mt-1.5 text-[#556658]">
-              <strong>Role:</strong> Weather-model estimates for temperature, humidity, precipitation, wind speed, plus a digital elevation model (DEM); these are not on-site sensor readings.
-            </p>
-            <p className="mt-1 text-[11px] text-[#718276]">
-              <strong>Limitation:</strong> Numerical forecast model at 11 km grid resolution; not a physical sensor on the building facade.
-            </p>
-          </div>
-
-          <div className="p-5">
-            <div className="flex items-center justify-between">
-              <span className="font-bold text-[#1a2e23]">Open-Meteo / Copernicus Atmosphere</span>
-              <span className="rounded bg-[#e8f1e6] px-2 py-0.5 font-semibold text-[#104c38]">License: Copernicus Open</span>
-            </div>
-            <p className="mt-1.5 text-[#556658]">
-              <strong>Role:</strong> European Air Quality Index (AQI), PM2.5, PM10, and Nitrogen Dioxide.
-            </p>
-            <p className="mt-1 text-[11px] text-[#718276]">
-              <strong>Limitation:</strong> Regional atmospheric reanalysis grid; does not reflect hyper-local pollution from diesel generator banks or construction dust in the adjacent plot.
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Disclaimers */}
-      <div className="rounded-3xl border border-amber-200 bg-amber-50/70 p-5 text-xs leading-relaxed text-amber-900">
-        <div className="flex items-center gap-2 font-bold">
-          <AlertTriangle size={16} /> Legal & Engineering Non-Certification
-        </div>
-        <p className="mt-1.5">
-          Infracis is an independent location due diligence tool designed to assist prospective buyers and renters in uncovering blind spots. It is not an engineering survey, environmental impact assessment, flood risk guarantee, architectural structural audit, legal title verification, or financial property valuation. Always engage licensed local advocates and qualified civil engineers before executing financial property transactions.
-        </p>
-      </div>
+      <section className="ix-card p-4">
+        <h2 className="text-base font-bold">What this is not</h2>
+        <p className="mt-1 max-w-3xl text-[color:var(--ix-ink-2)]">Infracis is a screening tool. It is not an engineering survey, flood guarantee, title check or valuation. Use a qualified engineer and a local lawyer before you buy. The optional AI summary only rewords a report. It does not feed the simulator or any score.</p>
+      </section>
     </div>
   );
 }

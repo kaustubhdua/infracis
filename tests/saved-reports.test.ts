@@ -33,6 +33,13 @@ describe("browser-local saved report parsing", () => {
     expect(parseStoredReports("not-json")).toEqual([]);
   });
 
+  it("keeps reports whose access scores are unknown because a source was down", () => {
+    const base = storedReport("outage");
+    const outage = { ...base, scores: { ...base.scores, transitAccessibilityScore: null, dailyConvenienceScore: null, healthcareAccessScore: null, educationAccessScore: null } };
+    expect(parseStoredReports([outage])).toEqual([outage]);
+    expect(parseStoredReports([{ ...outage, scores: { ...outage.scores, completenessScore: null } }])).toEqual([]);
+  });
+
   it("filters malformed and incomplete records", () => {
     expect(parseStoredReports([
       storedReport("valid"),

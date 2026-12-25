@@ -13,8 +13,13 @@ const providers = [
   },
   {
     name: "OpenStreetMap Overpass",
-    purpose: "Returns mapped amenities around the selected location through a bounded best-effort public Overpass endpoint list, unless an operator configures alternatives. Public service availability is not guaranteed; mapped features may be incomplete.",
+    purpose: "Returns mapped amenities, roads, buildings and drains around the selected location, and past versions of the map when you search its history, through a bounded best-effort public Overpass endpoint list, unless an operator configures alternatives. Public service availability is not guaranteed; mapped features may be incomplete.",
     href: "https://wiki.openstreetmap.org/wiki/Overpass_API"
+  },
+  {
+    name: "Earth Search by Element 84",
+    purpose: "Finds Sentinel-2 satellite images covering the area when you search for ground changes. The image tiles are then read from public storage on Amazon Web Services.",
+    href: "https://element84.com/earth-search/"
   }
 ];
 
@@ -69,6 +74,13 @@ export default function PrivacyPage() {
             </p>
             <p className="mt-2 text-sm leading-7 text-[#53675a]">
               The shared rate limiter also temporarily stores a client-IP-derived request counter and a global geocoding-slot timestamp. Avoid putting names or other personal information into location searches. Production requests fail closed if the shared rate limiter is not configured or cannot be reached. The eventual hosting operator must verify access controls, retention, and deletion behavior for the configured cache service before public launch.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-lg font-bold text-[#153a2b]">The simulator</h2>
+            <p className="mt-2 text-sm leading-7 text-[#53675a]">
+              Loading a real place sends its name or coordinates to the server, which builds a map graph and keeps it in the server&apos;s spatial database so it can be reused. It holds public map data and the place label, not who asked. Simulations run in your browser. Locations you move, scenarios you save and observations you add stay in this browser and are not sent to the server.
             </p>
           </section>
 

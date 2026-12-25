@@ -9,8 +9,15 @@ const LocationMap = dynamic(() => import("@/components/location-map"), {
 });
 import { saveReportToStorage, exportReportJson } from "@/lib/browser-saved-reports";
 const SavedReportsModal = dynamic(() => import("@/components/saved-reports-modal"), { ssr: false });
-import Nav from "@/components/nav";
+import Nav, { type AppTab } from "@/components/nav";
+import type { PlaceRequest } from "@/components/spatial/workspace";
 
+const Workspace = dynamic(() => import("@/components/spatial/workspace"), {
+  ssr: false,
+  loading: () => <p role="status" className="p-6 text-sm">Loading the simulator…</p>
+});
+const PILOTS = ["Sector 62, Noida", "New Delhi", "Koramangala, Bengaluru", "Bandra West, Mumbai"];
+const REPORT_TABS = [["summary", "Summary"], ["map", "Map and reviews"], ["findings", "Findings"], ["checks", "Site checklist"], ["evidence", "Evidence"]] as const;
 const sectionFallback = () => <div className="animate-pulse rounded-2xl border border-[#dce5d8] bg-white/80 p-5 text-sm text-[#718275]">Loading section…</div>;
 const EvidenceCard = dynamic(() => import("@/components/evidence-card"), { loading: sectionFallback });
 const ChecklistSection = dynamic(() => import("@/components/checklist-section"), { loading: sectionFallback });
@@ -22,10 +29,10 @@ const LocalityReview = dynamic(() => import("@/components/locality-review"), { l
 const PersonalizedLocalityAnalysis = dynamic(() => import("@/components/personalized-locality-analysis"), { loading: sectionFallback });
 import {
   MapPin,
-  ArrowRight,
   LoaderCircle,
   ExternalLink,
   ShieldCheck,
+  Waypoints,
   Bookmark,
   Download,
   AlertTriangle,
@@ -37,7 +44,9 @@ import {
 } from "lucide-react";
 
 export default function AnalyzeClient() {
-  const [activeTab, setActiveTab] = useState<"analyze" | "compare" | "methodology">("analyze");
+  const [activeTab, setActiveTab] = useState<AppTab>("spatial");
+  const [section, setSection] = useState<(typeof REPORT_TABS)[number][0]>("summary");
+  const [place, setPlace] = useState<PlaceRequest | null>(null);
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -80,6 +89,7 @@ export default function AnalyzeClient() {
       // request may update the visible report or loading/error state.
       if (requestId !== analysisRequestId.current) return;
       setReport(data as LocationReport);
+      setSection("summary");
       if (searchQuery) setQuery(searchQuery);
     } catch (err) {
       if (requestId !== analysisRequestId.current) return;
@@ -142,31 +152,22 @@ export default function AnalyzeClient() {
         onOpenSaved={() => setSavedModalOpen(true)}
       />
 
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      {activeTab === "spatial" && <main><h1 className="sr-only">Simulate spatial consequences</h1><Workspace place={place} /></main>}
+      {activeTab !== "spatial" && <main className="mx-auto max-w-6xl px-4 py-4 sm:px-6">
         {activeTab === "compare" && <CompareView />}
 
         {activeTab === "methodology" && <MethodologyView />}
 
         {activeTab === "analyze" && (
-          <div className="space-y-6">
+          <div className="space-y-4">
             {/* Search Input Banner */}
-            <section className="relative isolate overflow-hidden rounded-[1.75rem] border border-[#d6e1d2] bg-gradient-to-br from-white via-[#fbfcf8] to-[#edf3e8] p-5 shadow-[0_16px_50px_rgba(24,62,42,0.07)] sm:p-8 lg:p-9">
-              <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-20 -z-10 h-64 w-64 rounded-full border-[36px] border-[#e6eddf]/80" />
-              <div aria-hidden="true" className="pointer-events-none absolute right-16 top-0 -z-10 h-2 w-16 rounded-b-full bg-[#e8a23a]" />
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#d7e4d2] bg-[#f0f5ec] px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#174b38]">
-                <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#e8a23a]" />
-                Location due diligence
-              </span>
-              <h2 className="mt-4 max-w-3xl text-3xl font-extrabold leading-[1.08] tracking-[-0.045em] text-[#153a2b] sm:text-4xl lg:text-5xl">
-                Investigate a residential location before you commit.
-              </h2>
-              <p className="mt-4 max-w-3xl text-sm leading-7 text-[#53675a] sm:text-base">
-                Enter an address or locality to investigate. Infracis retrieves available evidence from OpenStreetMap and Open-Meteo, calculates transparent proximity metrics, and lists what still needs checking on the ground. Sources that are disabled, unavailable, or incomplete stay clearly marked as unknown.
-              </p>
+            <section className="rounded-xl border border-[#d6e1d2] bg-white p-4">
+              <h1 className="text-lg font-bold text-[#153a2b]">Investigate a location before you commit</h1>
+              <p className="mt-1 max-w-3xl text-sm text-[#53675a]">Finds what OpenStreetMap and Open-Meteo record near an address, and lists what still needs checking on the ground.</p>
 
-              <form onSubmit={handleFormSubmit} className="mt-5">
-                <div className="flex flex-col gap-3 sm:flex-row">
-                  <div className="flex min-w-0 flex-1 items-center gap-2.5 rounded-2xl border border-[#dce3da] bg-[#fbfcf9] px-4 py-1 focus-within:border-[#104c38] focus-within:ring-2 focus-within:ring-[#104c38]/10 transition">
+              <form onSubmit={handleFormSubmit} className="mt-3">
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <div className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg border border-[#dce3da] bg-[#fbfcf9] px-3 focus-within:border-[#104c38] focus-within:ring-2 focus-within:ring-[#104c38]/10 transition">
                     <MapPin size={18} className="shrink-0 text-[#104c38]" />
                     <input
                       id="location-input"
@@ -177,21 +178,21 @@ export default function AnalyzeClient() {
                       maxLength={180}
                       required
                       placeholder="e.g. Sector 62, Noida, Uttar Pradesh"
-                      className="min-w-0 flex-1 bg-transparent py-3 text-sm outline-none placeholder:text-[#91a094]"
+                      className="min-w-0 flex-1 bg-transparent py-2 text-sm outline-none placeholder:text-[#91a094]"
                     />
                   </div>
                   <button
                     type="submit"
                     disabled={loading}
-                    className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#104c38] px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#0c3829] disabled:opacity-60 disabled:cursor-not-allowed"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#104c38] px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#0c3829] disabled:opacity-60 disabled:cursor-not-allowed"
                   >
                     {loading ? (
                       <>
-                        <LoaderCircle size={16} className="animate-spin" /> Verifying sources...
+                        <LoaderCircle size={16} className="animate-spin" /> Checking sources…
                       </>
                     ) : (
                       <>
-                        Investigate Location <ArrowRight size={16} />
+                        Investigate
                       </>
                     )}
                   </button>
@@ -202,52 +203,15 @@ export default function AnalyzeClient() {
                     type="button"
                     onClick={handleUseMyLocation}
                     disabled={geoLoading || loading}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#cdddc8] bg-white px-3 py-2 text-xs font-semibold text-[#174b38] shadow-sm transition hover:bg-[#f0f5ed] disabled:cursor-wait disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a23a]"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#cdddc8] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#174b38] transition hover:bg-[#f0f5ed] disabled:cursor-wait disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a23a]"
                   >
                     {geoLoading ? <LoaderCircle size={14} className="animate-spin" /> : <LocateFixed size={14} />}
                     {geoLoading ? "Finding your location…" : "Use my current location"}
                   </button>
-                  <span className="font-medium">Try pilot locations:</span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setQuery("Sector 62, Noida");
-                      runAnalysis("Sector 62, Noida");
-                    }}
-                    className="rounded-md bg-[#eef3eb] px-2 py-0.5 text-[11px] font-medium text-[#104c38] hover:bg-[#e2ede0]"
-                  >
-                    Sector 62, Noida
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setQuery("New Delhi");
-                      runAnalysis("New Delhi");
-                    }}
-                    className="rounded-md bg-[#eef3eb] px-2 py-0.5 text-[11px] font-medium text-[#104c38] hover:bg-[#e2ede0]"
-                  >
-                    New Delhi
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setQuery("Koramangala, Bengaluru");
-                      runAnalysis("Koramangala, Bengaluru");
-                    }}
-                    className="rounded-md bg-[#eef3eb] px-2 py-0.5 text-[11px] font-medium text-[#104c38] hover:bg-[#e2ede0]"
-                  >
-                    Koramangala, Bengaluru
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setQuery("Bandra West, Mumbai");
-                      runAnalysis("Bandra West, Mumbai");
-                    }}
-                    className="rounded-md bg-[#eef3eb] px-2 py-0.5 text-[11px] font-medium text-[#104c38] hover:bg-[#e2ede0]"
-                  >
-                    Bandra West, Mumbai
-                  </button>
+                  <span>Try:</span>
+                  {PILOTS.map((p) => (
+                    <button key={p} type="button" disabled={loading} onClick={() => { setQuery(p); runAnalysis(p); }} className="rounded-md bg-[#eef3eb] px-2 py-1 text-xs font-medium text-[#104c38] hover:bg-[#e2ede0] disabled:opacity-60">{p}</button>
+                  ))}
                 </div>
               </form>
               {geoError && <p role="status" className="mt-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">{geoError}</p>}
@@ -264,89 +228,44 @@ export default function AnalyzeClient() {
 
             {/* Analysis Report View */}
             {report && (
-              <div className="space-y-6">
+              <div className="space-y-4">
                 {/* Header Action Bar */}
-                <div className="flex flex-col justify-between gap-4 rounded-[1.75rem] border border-[#2d5366] bg-[#0f2d3d] p-5 shadow-[0_18px_45px_rgba(7,20,28,0.28)] sm:flex-row sm:items-center sm:p-7">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="rounded-full border border-[#3a667d] bg-[#153c4d] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[#dceef9]">
-                        Evidence Report
-                      </span>
-                      <span className="text-xs text-[#9eb3bf]">
-                        Retrieved {new Date(report.generatedAt).toLocaleString()}
-                      </span>
+                <div className="rounded-xl border border-[color:var(--ix-line)] bg-[color:var(--ix-surface)] p-4">
+                  <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
+                    <div className="min-w-0">
+                      <h2 className="text-base font-bold text-[color:var(--ix-ink)]">{report.location.label}</h2>
+                      <p className="mt-1 text-xs text-[color:var(--ix-muted)]">
+                        {report.location.latitude.toFixed(5)}, {report.location.longitude.toFixed(5)}. Retrieved {new Date(report.generatedAt).toLocaleString()}. Source coverage {report.scores.completenessScore}%, which describes the evidence returned, not the quality of the property.
+                      </p>
+                      <p className="mt-1 text-xs text-[color:var(--ix-ink-2)]">Check that the pin is the place you meant. Address search can land on a nearby place or boundary.</p>
                     </div>
-                    <h3 className="mt-1.5 text-xl font-bold tracking-tight text-[#edf7ff]">
-                      {report.location.label}
-                    </h3>
-                    <p className="mt-1 text-xs text-[#d5e0e7]">
-                      Coordinates: {report.location.latitude.toFixed(5)},{" "}
-                      {report.location.longitude.toFixed(5)} · Source coverage:{" "}
-                      <strong className="text-[#f4b28a]">
-                        {report.scores.completenessScore}%
-                      </strong>
-                    </p>
-                    <p className="mt-1 text-[11px] leading-relaxed text-[#afc1cb]">
-                      Source coverage reflects returned evidence only—not property quality, safety, legality, or value.
-                    </p>
-                    <p className="mt-2 max-w-2xl rounded-xl border border-[#3c657c] bg-[#143b4d] px-3 py-2 text-xs leading-relaxed text-[#e4edf2]">
-                      Confirm this resolved place and pin match your intended locality before relying on distance metrics. Geocoding can resolve to a nearby mapped place or boundary; use &quot;Open OSM&quot; to inspect the location.
-                    </p>
+                    <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+                      <button type="button" onClick={() => { setPlace({ lat: report.location.latitude, lon: report.location.longitude, label: report.location.label, key: Date.now() }); setActiveTab("spatial"); }} className="inline-flex items-center gap-1.5 rounded-lg bg-[color:var(--ix-brand)] px-3 py-1.5 text-xs font-semibold text-[color:var(--ix-surface)]"><Waypoints size={14} /> Simulate this place</button>
+                      <button type="button" onClick={handleSave} className="inline-flex items-center gap-1.5 rounded-lg border border-[color:var(--ix-line)] bg-[color:var(--ix-surface)] px-3 py-1.5 text-xs font-semibold text-[color:var(--ix-ink)] hover:border-[color:var(--ix-brand)]"><Bookmark size={14} /> {savedSuccess ? "Saved" : "Save"}</button>
+                      <button type="button" onClick={() => exportReportJson(report)} className="inline-flex items-center gap-1.5 rounded-lg border border-[color:var(--ix-line)] bg-[color:var(--ix-surface)] px-3 py-1.5 text-xs font-semibold text-[color:var(--ix-ink)] hover:border-[color:var(--ix-brand)]"><Download size={14} /> Export JSON</button>
+                      <a href={report.location.mapUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border border-[color:var(--ix-line)] bg-[color:var(--ix-surface)] px-3 py-1.5 text-xs font-semibold text-[color:var(--ix-ink)] hover:border-[color:var(--ix-brand)]">Open OSM <ExternalLink size={13} /></a>
+                    </div>
                   </div>
-
-                  <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={handleSave}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#3b6277] bg-[#163d4d] px-3.5 py-2 text-xs font-semibold text-[#edf7ff] transition hover:bg-[#1c4960]"
-                    >
-                      <Bookmark size={14} />
-                      {savedSuccess ? "Saved in This Browser" : "Save Locally"}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => exportReportJson(report)}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#3b6277] bg-[#163d4d] px-3.5 py-2 text-xs font-semibold text-[#edf7ff] transition hover:bg-[#1c4960]"
-                    >
-                      <Download size={14} /> Export JSON
-                    </button>
-                    <a
-                      href={report.location.mapUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#f39a66] px-3.5 py-2 text-xs font-semibold text-[#142b39] transition hover:bg-[#f4ab7a]"
-                    >
-                      Open OSM <ExternalLink size={13} />
-                    </a>
+                  <p className="mt-2 text-xs text-[color:var(--ix-muted)]">Saved reports stay in this browser on this device.</p>
+                  {saveError && <p role="alert" className="mt-2 text-xs text-[color:var(--ix-bad)]">{saveError}</p>}
+                  <div className="-mb-4 mt-2 flex gap-1 overflow-x-auto border-t border-[color:var(--ix-line)]" role="group" aria-label="Report sections">
+                    {REPORT_TABS.map(([id, label]) => (
+                      <button key={id} type="button" aria-pressed={section === id} onClick={() => setSection(id)} className={`shrink-0 border-b-2 px-3 py-2 text-xs font-semibold ${section === id ? "border-[color:var(--ix-brand)] text-[color:var(--ix-brand)]" : "border-transparent text-[color:var(--ix-muted)] hover:text-[color:var(--ix-ink)]"}`}>{label}</button>
+                    ))}
                   </div>
-                  <p className="mt-2 text-xs text-[#afc1cb]">Reports are stored in this browser on this device only. Cloud sync is not available.</p>
-                  {saveError && <p role="alert" className="mt-2 text-xs text-[#f6b6a4]">{saveError}</p>}
                 </div>
 
                 {/* Action-first decision summary, derived only from retrieved report data */}
-                <DecisionBrief report={report} onCompare={() => setActiveTab("compare")} />
-                <AiInsight kind="location" data={report} />
-
-                {/* Interactive Map */}
-                <section>
-                  <LocationMap
-                    location={report.location}
-                    amenities={report.amenities?.items || []}
-                    onPickCoordinates={handleMapCoordinatePick}
-                  />
-                </section>
-                <LocalityReview key={report.location.label} locationLabel={report.location.label} />
-                <PersonalizedLocalityAnalysis report={report} />
-
+                {section === "summary" && <>
                 {/* Score & Dimension Cards */}
-                <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                  <div className="rounded-2xl border border-[#dce3da] bg-white p-5 shadow-sm">
+                <section className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                  <div className="rounded-xl border border-[#dce3da] bg-white p-3">
                     <div className="flex items-center justify-between text-[#5f7064]">
                       <span className="text-xs font-semibold">Transit Walking Distance</span>
                       <Bus size={16} className="text-[#2563eb]" />
                     </div>
-                    <div className="mt-3 flex items-baseline gap-2">
-                      <span className="text-2xl font-bold text-[#143023]">
+                    <div className="mt-1.5 flex items-baseline gap-2">
+                      <span className="text-lg font-bold text-[#143023]">
                         {!report.amenities
                           ? "Unavailable"
                           : report.amenities.resultLimitReached
@@ -367,13 +286,13 @@ export default function AnalyzeClient() {
                     </p>
                   </div>
 
-                  <div className="rounded-2xl border border-[#dce3da] bg-white p-5 shadow-sm">
+                  <div className="rounded-xl border border-[#dce3da] bg-white p-3">
                     <div className="flex items-center justify-between text-[#5f7064]">
                       <span className="text-xs font-semibold">Nearest Healthcare</span>
                       <HeartPulse size={16} className="text-[#dc2626]" />
                     </div>
-                    <div className="mt-3 flex items-baseline gap-2">
-                      <span className="text-2xl font-bold text-[#143023]">
+                    <div className="mt-1.5 flex items-baseline gap-2">
+                      <span className="text-lg font-bold text-[#143023]">
                         {!report.amenities
                           ? "Unavailable"
                           : report.amenities.resultLimitReached
@@ -394,13 +313,13 @@ export default function AnalyzeClient() {
                     </p>
                   </div>
 
-                  <div className="rounded-2xl border border-[#dce3da] bg-white p-5 shadow-sm">
+                  <div className="rounded-xl border border-[#dce3da] bg-white p-3">
                     <div className="flex items-center justify-between text-[#5f7064]">
                       <span className="text-xs font-semibold">European Air Quality (AQI)</span>
                       <Wind size={16} className="text-[#104c38]" />
                     </div>
-                    <div className="mt-3 flex items-baseline gap-2">
-                      <span className="text-2xl font-bold text-[#143023]">
+                    <div className="mt-1.5 flex items-baseline gap-2">
+                      <span className="text-lg font-bold text-[#143023]">
                         {report.airQuality?.europeanAqi ?? "—"}
                       </span>
                       {report.airQuality && (
@@ -414,13 +333,13 @@ export default function AnalyzeClient() {
                     </p>
                   </div>
 
-                  <div className="rounded-2xl border border-[#dce3da] bg-white p-5 shadow-sm">
+                  <div className="rounded-xl border border-[#dce3da] bg-white p-3">
                     <div className="flex items-center justify-between text-[#5f7064]">
                       <span className="text-xs font-semibold">Ground Elevation (DEM)</span>
                       <Layers size={16} className="text-[#7c3aed]" />
                     </div>
-                    <div className="mt-3 flex items-baseline gap-2">
-                      <span className="text-2xl font-bold text-[#143023]">
+                    <div className="mt-1.5 flex items-baseline gap-2">
+                      <span className="text-lg font-bold text-[#143023]">
                         {report.weather?.elevationMeters != null
                           ? `${report.weather.elevationMeters}m`
                           : "—"}
@@ -432,13 +351,31 @@ export default function AnalyzeClient() {
                     </p>
                   </div>
                 </section>
+                <DecisionBrief report={report} onCompare={() => setActiveTab("compare")} />
+                <AiInsight kind="location" data={report} />
 
+                </>}
+
+                {section === "map" && <>
+                {/* Interactive Map */}
+                <section>
+                  <LocationMap
+                    location={report.location}
+                    amenities={report.amenities?.items || []}
+                    onPickCoordinates={handleMapCoordinatePick}
+                  />
+                </section>
+                <LocalityReview key={report.location.label} locationLabel={report.location.label} />
+                <PersonalizedLocalityAnalysis report={report} />
+                </>}
+
+                {section === "findings" && <>
                 {/* Grounded Findings Section */}
-                <section className="rounded-3xl border border-[#dce3da] bg-white p-5 shadow-sm sm:p-7">
+                <section className="rounded-xl border border-[#dce3da] bg-white p-4">
                   <div className="flex items-center gap-2">
                     <ShieldCheck className="text-[#104c38]" size={20} />
                     <h3 className="text-lg font-semibold tracking-tight text-[#143023]">
-                      Evidence-Grounded Due Diligence Findings
+                      Findings
                     </h3>
                   </div>
                   <p className="mt-1 text-xs text-[#647468]">
@@ -489,11 +426,11 @@ export default function AnalyzeClient() {
                 </section>
 
                 {/* Explicit Unknowns Section */}
-                <section className="rounded-3xl border border-amber-200 bg-amber-50/60 p-5 shadow-sm sm:p-7">
+                <section className="rounded-xl border border-amber-200 bg-amber-50/60 p-4">
                   <div className="flex items-center gap-2">
                     <AlertTriangle className="text-amber-800" size={20} />
                     <h3 className="text-lg font-semibold tracking-tight text-amber-950">
-                      Explicit Unknowns & Data Gaps
+                      What is not known
                     </h3>
                   </div>
                   <p className="mt-1 text-xs text-amber-900">
@@ -506,20 +443,23 @@ export default function AnalyzeClient() {
                   </ul>
                 </section>
 
+                </>}
+
                 {/* Due Diligence On-Ground Checklist */}
-                <section>
+                {section === "checks" && <section>
                   <ChecklistSection
                     checklist={report.checklist}
                     locationLabel={report.location.label}
                   />
-                </section>
+                </section>}
 
+                {section === "evidence" && <>
                 {/* Evidence Registry & Cards */}
-                <section className="rounded-3xl border border-[#dce3da] bg-white p-5 shadow-sm sm:p-7">
+                <section className="rounded-xl border border-[#dce3da] bg-white p-4">
                   <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                     <div>
                       <h3 className="text-lg font-semibold tracking-tight text-[#143023]">
-                        Audit Trail: Complete Evidence Records
+                        Evidence records
                       </h3>
                       <p className="mt-0.5 text-xs text-[#66776b]">
                         Full provenance of every observation and calculation.
@@ -540,7 +480,7 @@ export default function AnalyzeClient() {
                                 : "bg-[#f1f5ee] text-[#55665a] hover:bg-[#e2ebe0]"
                             }`}
                           >
-                            {f.replace("_", " ")}
+                            {f.replaceAll("_", " ")}
                           </button>
                         )
                       )}
@@ -559,19 +499,20 @@ export default function AnalyzeClient() {
                 </section>
 
                 {/* Source Disclaimers & Limits */}
-                <section className="rounded-3xl border border-[#dce3da] bg-[#fbfcf9] p-5 text-xs text-[#6b7b70] sm:p-6">
-                  <h4 className="font-semibold text-[#143023]">Important Limitations & Notice</h4>
+                <section className="rounded-xl border border-[#dce3da] bg-[#fbfcf9] p-4 text-xs text-[#6b7b70]">
+                  <h4 className="font-semibold text-[#143023]">Limitations</h4>
                   <ul className="mt-2 list-disc space-y-1 pl-5 leading-relaxed">
                     {report.limitations.map((lim, i) => (
                       <li key={i}>{lim}</li>
                     ))}
                   </ul>
                 </section>
+                </>}
               </div>
             )}
           </div>
         )}
-      </main>
+      </main>}
 
       {savedModalOpen && <SavedReportsModal
         isOpen={savedModalOpen}

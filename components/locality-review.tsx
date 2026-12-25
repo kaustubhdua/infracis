@@ -122,7 +122,7 @@ export default function LocalityReview({ locationLabel }: { locationLabel: strin
   }
 
   return (
-    <section className="rounded-3xl border border-[#dce5d8] bg-white p-5 shadow-sm sm:p-6" aria-labelledby="locality-review-title">
+    <section className="rounded-xl border border-[#dce5d8] bg-white p-4" aria-labelledby="locality-review-title">
       <div className="flex items-start gap-3">
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-[#f7edda] text-[#875b17]"><MessageSquareText size={19} aria-hidden="true" /></span>
         <div className="min-w-0 flex-1">

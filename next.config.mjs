@@ -13,6 +13,11 @@ const securityHeaders = [
 const nextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
+  // Embedded Postgres loads its WASM and extension archives from disk at run time.
+  serverExternalPackages: ["@electric-sql/pglite", "@electric-sql/pglite-postgis"],
+  outputFileTracingIncludes: {
+    "/api/spatial/*": ["./supabase/migrations/202612230001_spatial_graph.sql", "./node_modules/@electric-sql/pglite/dist/**", "./node_modules/@electric-sql/pglite-postgis/dist/**"]
+  },
   async headers() {
     return [
       {
